@@ -9,6 +9,7 @@ const github = 'https://github.com/thriller1982';
 const out = 'dist';
 const catalog = JSON.parse(readFileSync('works.json','utf8')).sort((a,b)=>b.first.localeCompare(a.first)||a.title.localeCompare(b.title));
 const topics = {
+  decomposition:['Graph decompositions','Graph decompositions','When can triangles cover each edge with total weight one? Two papers study this question using degree bounds and optimization.'],
   ht:['Holroyd–Talbot','Independent sets in graphs','How large can a collection of independent sets of the same size be if every two sets meet? The Holroyd–Talbot conjecture compares such a collection with the largest star.'],
   borg:['Borg','Hereditary families and signed sets','In a hereditary family, every subset of an allowed set is allowed. A size threshold on its maximal members constrains the largest intersecting families on any one level. Signed sets give a related equality problem.'],
   saturation:['Saturation','Saturation and maximality','How few edges can a graph have if it avoids a pattern, yet adding any missing edge creates that pattern? The host graph, the coloring rules and the forbidden configuration all affect the answer.'],
@@ -16,13 +17,14 @@ const topics = {
   additive:['Additive & discrete','Additive and discrete problems','These projects use finite constructions and certificates to study zero sums, colorings, Fourier support and sets of distinct differences.']
 };
 const kinds={preprint:'Preprint',software:'Software',dataset:'Dataset'};
-const paths={ht:'holroyd-talbot',borg:'borg',saturation:'saturation',rainbow:'rainbow',additive:'additive'};
+const paths={decomposition:'graph-decompositions',ht:'holroyd-talbot',borg:'borg',saturation:'saturation',rainbow:'rainbow',additive:'additive'};
 const slug=t=>'/research/'+paths[t]+'/';
 const work=p=>'/papers/'+p.slug+'/';
 const doi=p=>'https://doi.org/'+p.doi;
 const fmt=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const get=id=>{const p=catalog.find(p=>p.slug===id);assert(p,id);return p};
+const tripartite=get('fractional-tripartite-triangles'), local=get('local-fractional-triangles');
 const trees=get('intersecting-families-trees'), spiders=get('strict-spiders'), borg=get('hereditary-star-bound-266');
 for(const key of ['slug','doi','series'])assert.equal(new Set(catalog.map(p=>p[key])).size,catalog.length,'Duplicate '+key);
 for (const p of catalog){
@@ -36,7 +38,7 @@ const diagonal=icon('M6 18 18 6M6 6h12v12'), arrow=icon('M3 12h17m-6-6 6 6-6 6')
 const link=(url,txt,cls='')=>`<a href="${esc(url)}" class="${cls}">${esc(txt)}${url.startsWith('http')?diagonal:''}</a>`;
 const more=(url,title)=>`<a class="more" href="${url}">${esc(title)} ${arrow}</a>`;
 const person={'@type':'Person','@id':base+'/#person',name,alternateName:'thriller1982',url:base+'/',sameAs:[orcid,github],jobTitle:'Independent researcher'};
-const nav=[['/','Home'],['/publications/','Publications'],['/research/','Research'],['/formalization/','Formalization'],['/about/','About']];
+const nav=[['/publications/','Publications'],['/research/','Research'],['/formalization/','Formalization'],['/about/','About']];
 const pages=new Map();
 function page(url,title,desc,body,schema={},meta=''){
  const section=url.startsWith('/papers/')?'/publications/':url==='/'?url:'/'+url.split('/')[1]+'/';
@@ -55,7 +57,7 @@ ${meta}
 <script defer src="/assets/site.js"></script>
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar"><a href="/" class="brand" aria-label="Qingyong Liu home"><img width="38" height="38" src="/assets/mark.svg" alt="">Q. Liu</a>
+<header><div class="wrap bar"><a href="/" class="brand" aria-label="Qingyong Liu home">${url==='/'?'<h1>Qingyong Liu</h1>':'Qingyong Liu'}</a>
 <nav aria-label="Main">${nav.map(([dest,t])=>`<a href="${dest}"${dest===section?' aria-current="page"':''}>${t}</a>`).join('')}</nav></div></header>
 <main id="main" class="wrap">${body}</main>
 <footer><div class="wrap foot"><span>Qingyong Liu · Independent researcher</span><div class="links">${link(orcid,'ORCID')}${link(github,'GitHub')}${link('/publications.bib','BibTeX')}${link('/publications.json','JSON')}</div></div></footer>
@@ -76,7 +78,6 @@ function row(p,selected=false){
 const rows=arr=>arr.map(p=>row(p)).join('');
 const head=(title,desc,crumb='')=>`<div class="pagehead">${crumb}<h1>${esc(title)}</h1><p>${esc(desc)}</p></div>`;
 const heading=(title,action='')=>`<div class="section"><h2>${esc(title)}</h2>${action}</div>`;
-const treesLink=more('/research/holroyd-talbot/','Explore the conjecture');
 const topicList=()=>Object.entries(topics).map(([k,[,title,desc]])=>`<article class="topic"><h3>${more(slug(k),title)}</h3><p>${esc(desc)}</p></article>`).join('');
 
 // Enumerate all independent triples of this tree once at build time.
@@ -103,17 +104,17 @@ function drawing(){
  <g class="guide"><circle r="150"/><circle r="103"/></g><g class="edges">${lines}</g>${nodes}</svg>
  <figcaption><span aria-live="polite"><strong id="score">${counts[0]}</strong> independent triples through <i>v</i><sub id="which">1</sub></span><small class="enhanced">Select any vertex to change the star</small></figcaption></figure>`
 }
-page('/','Qingyong Liu | Combinatorics','Independent researcher in combinatorics. Research on intersecting families, extremal graph theory and formal proofs in Lean.',
-`<div class="hero"><div class="intro"><h1>Qingyong Liu</h1>
-<p class="role">Independent researcher in combinatorics</p>
-<p>I study intersecting families and extremal problems in graph theory. I use AI to explore proofs and counterexamples, and Lean to check formal statements.</p>
-<div class="profiles"><a href="${orcid}" rel="me"><span class="id">iD</span>0009-0005-9968-512X${diagonal}</a><a href="${github}" rel="me">GitHub${diagonal}</a></div>
-</div>${drawing()}</div>
-${heading('Selected research',more('/publications/','All publications'))}
-${[trees,borg,spiders].map(p=>row(p,true)).join('')}
-${heading('Research areas',more('/research/','All topics'))}
-<div class="topics">${topicList()}</div>`,person);
-
+page('/','Combinatorics','Qingyong Liu studies graph decompositions, intersecting families and extremal graph theory.',
+`<div class="bio"><p>Independent researcher in combinatorics</p>
+<div class="links"><a href="${orcid}" rel="me">ORCID</a><a href="${github}" rel="me">GitHub</a></div></div>
+<section class="featured">
+${heading('Selected preprints',link('/publications/','All publications','more'))}
+${[tripartite,local].map(p=>row(p,true)).join('')}
+</section>
+<section class="other">
+${heading('Other selected work')}
+${[trees,borg,spiders].map(p=>`<h3>${link(work(p),p.title)}</h3>`).join('')}
+</section>`,person);
 const downloads=`<div class="links exports">${link('/publications.bib','BibTeX')}${link('/publications.json','JSON')}${link('/publications.md','Markdown')}${link(orcid,'ORCID')}</div>`;
 const listing='The catalog groups versions of the same work and sorts by first release. Archive types follow ORCID. Some software packages include full papers in English and Chinese.';
 page('/publications/','Publications & archives',listing,head('Publications & archives',listing)+downloads+`
@@ -127,6 +128,9 @@ page('/publications/','Publications & archives',listing,head('Publications & arc
 const researchIntro='Browse projects by the questions they address. Each topic links to the papers, computer checks and formal proofs available for that problem.';
 page('/research/','Research',researchIntro,head('Research',researchIntro)+`<div class="topics">${topicList()}</div>`,{'@type':'CollectionPage',name:'Research',author:person});
 const notes={
+ decomposition:`<h2>Two degree conditions</h2>
+ <p>In a balanced tripartite graph with <i>n</i> vertices per part, suppose each vertex has equally many neighbours in the two other parts. The ${link(work(tripartite),'tripartite theorem')} assumes at least 3<i>n</i>/4 neighbours in each. Equality suffices for fractional decompositions.</p>
+ <p>The ${link(work(local),'local criterion')} adapts the quartic optimization argument to ordinary graphs. A fractional decomposition exists if every edge <i>uv</i> lies in at least (2/3) max{deg(<i>u</i>), deg(<i>v</i>)} permitted triangles. The factor 2/3 is sharp.</p>`,
  ht:`<h2>One vertex in common</h2><p>A star at a vertex <i>v</i> consists of all independent sets of size <i>r</i> that contain <i>v</i>. Members of an intersecting family need only meet in pairs. Can that extra freedom produce a larger family?</p>
  <p>Write μ(<i>G</i>) for the smallest size of a maximal independent set. The size question asks whether a star attains the maximum whenever 2<i>r</i> ≤ μ(<i>G</i>). The strict question asks whether every maximizer is a full star when 2<i>r</i> &lt; μ(<i>G</i>).</p>
  <p>The ${link(work(trees),'tree preprint')} treats the size question, including equality in the rank condition. The ${link(work(spiders),'strict spider preprint')} classifies the maximizing families for spiders above the threshold. Neither statement treats arbitrary graphs.</p>
@@ -136,7 +140,7 @@ const notes={
  <small>At most one vertex of degree greater than two</small>
  <div class="group inner"><div class="pair"><a href="/papers/holroyd-talbot-uniform-spiders/">Equal arm lengths</a><a href="/papers/holroyd-talbot-mixed-3-4/">Mixed lengths 3 and 4</a></div></div></div>
  <figcaption>Nested boxes show inclusion of graph classes.<small>The <a style="font:inherit;text-decoration:underline" href="/papers/strict-spiders/">equality result for spiders</a> assumes 2<i>r</i> &lt; μ(<i>T</i>).</small></figcaption></figure>
- <h2>Try a star on the homepage</h2><p>The <a href="/#tree">interactive tree</a> has 36 vertices. Fix a vertex and count all ways to choose two more vertices so that no two of the three are adjacent. Each choice gives one member of the star. Select a leaf and compare its count with the central vertex’s 415 triples.</p>`,
+ <h2>Count independent triples</h2><p>The interactive tree has 36 vertices. Fix a vertex and count all ways to choose two more vertices so that no two of the three are adjacent. Each choice gives one member of the star. Select a leaf and compare its count with the central vertex’s 415 triples.</p>${drawing()}`,
  borg:`<h2>A threshold for one layer</h2><p>Write μ for the smallest size of a maximal member of a hereditary family. The ${link(work(borg),'uniform-layer preprint')} proposes that all largest intersecting families of <i>r</i>-element sets are full stars under the condition</p>
  <p class="formula">μ ≥ ⌈133<i>r</i> / 50⌉.</p><p>Its calculation checks numerical inequalities in the proof. The general size question at μ ≥ 2<i>r</i> remains outside the scope of this argument. The signed-set paper concerns a separate conjecture of Borg.</p>`
 };
@@ -157,14 +161,16 @@ lake env lean -DwarningAsError=true Solution.lean</code></pre>`
 }
 const formalIntro='A Lean proof checks a precise formal statement. A computational certificate checks the numerical conditions encoded in its program. Each needs to be read alongside the mathematical argument.';
 page('/formalization/','Formalization',formalIntro,head('Formalization',formalIntro)+`
-<div class="prose"><h2>Two proofs in Lean</h2><p>These commands use Git and the Lean toolchain manager Elan. The release tags pin the relevant formal statements and dependencies. A full rebuild can take substantial time.</p>
+<div class="prose"><h2>Triangle decompositions</h2>
+${[tripartite,local].map(p=>`<h3>${link(work(p),p.title)}</h3><p>${esc(p.scope)}</p>${resources(p)}`).join('')}
+<h2>Independent sets in trees</h2><p>These commands use Git and the Lean toolchain manager Elan. The release tags pin the relevant formal statements and dependencies. A full rebuild can take substantial time.</p>
 ${[trees,spiders].map(leanDetail).join('')}
 <h2>Integer certificates</h2><p>The ${link(work(borg),'hereditary-family preprint')} includes a JavaScript certificate. The recorded runs cover 663 direct comparisons and 26,208 parameter intervals. This checks the numerical part of the proof. The mathematical reduction to those tests requires separate review.</p>
 <div class="links">${link(borg.certificate,'Verification notes')}${link(borg.repo+'/blob/main/verification/cert266.js','JavaScript source')}</div>
 <pre><code>git clone --branch ${borg.version} --depth 1 ${borg.repo}.git
 cd borg-hereditary-266
-node verification/cert266.js</code></pre></div>${heading('Further Lean projects')}<p>Each archive documents the scope of its formalization and any separate numerical checks.</p>${rows(catalog.filter(p=>p.lean&&!p.entry))}`,{'@type':'CollectionPage',name:'Formalization',author:person});
-const about='I am Qingyong Liu, an independent researcher interested in combinatorics, graph theory and formal verification.';
+node verification/cert266.js</code></pre></div>${heading('Further Lean projects')}<p>Each archive documents the scope of its formalization and any separate numerical checks.</p>${rows(catalog.filter(p=>p.lean&&!p.entry&&!p.scope))}`,{'@type':'CollectionPage',name:'Formalization',author:person});
+const about='I am Qingyong Liu, an independent researcher working on graph decompositions, intersecting families and extremal graph theory. I use Lean to verify mathematical results.';
 page('/about/','About',about,head('About',about)+`<div class="prose">
 <h2>Names and records</h2><p>My GitHub username is <strong>thriller1982</strong>. Some early manuscripts and repositories use that name. My ORCID iD is ${link(orcid,'0009-0005-9968-512X')}. The ${link('https://doi.org/10.5281/zenodo.24993414','spider archive')} and the ${link(github+'/holroyd-talbot-general-spiders/blob/main/CITATION.cff','original repository citation')} illustrate the connection between the two names.</p>
 <h2>Research process</h2><p>I choose problems and use AI systems to explore conjectures, generate proofs, check arguments, write verification code and prepare manuscripts. In some projects AI generated the proof and performed the internal review. The linked papers and repositories give project-specific details.</p>
@@ -189,7 +195,7 @@ for(const p of catalog){
  const schema={'@type':({software:'SoftwareSourceCode',preprint:'ScholarlyArticle',dataset:'Dataset'})[p.kind],name:p.title,headline:p.title,description:p.summary,author:person,datePublished:p.first,dateModified:p.date,url:base+work(p),identifier:doi(p),sameAs:[doi(p),p.repo],version:p.version};
  if(p.kind==='software')schema.codeRepository=p.repo;
  const meta=[['citation_title',p.title],['citation_author',p.author],['citation_publication_date',p.date.replaceAll('-','/')],['citation_doi',p.doi],['citation_pdf_url',p.pdf]].filter(([,v])=>v).map(([k,v])=>`<meta name="${k}" content="${esc(v)}">`).join('\n');
- const note=p.entry?`<p>The formal statement is <code>${p.entry}</code>. See the ${link('/formalization/','reproduction commands')} for this release.</p>`:p.lean?`<p>This archive includes a Lean ${p.lean} development. See the repository for the precise statements covered by the code.</p>`:p.certificate?`<p>The numerical certificate checks inequalities used in the proof. The proposed bound applies to one uniform layer. The general threshold of 2<i>r</i> is outside its scope.</p>`:'';
+ const note=p.scope?`<h2>Lean ${p.lean}</h2><p>${esc(p.scope)}</p>`:p.entry?`<p>The formal statement is <code>${p.entry}</code>. See the ${link('/formalization/','reproduction commands')} for this release.</p>`:p.lean?`<p>This archive includes a Lean ${p.lean} development. See the repository for the precise statements covered by the code.</p>`:p.certificate?`<p>The numerical certificate checks inequalities used in the proof. The proposed bound applies to one uniform layer. The general threshold of 2<i>r</i> is outside its scope.</p>`:'';
  page(work(p),p.title,p.summary,`<div class="detail">${link('/publications/','← Publications & archives','back')}
  <h1>${esc(p.title)}</h1><p class="byline">${esc(p.author)} · ${kinds[p.kind]} · ${p.version}</p>${resources(p,true)}
  <div class="prose"><h2>Summary</h2><p>${esc(p.summary)}</p>${note}
