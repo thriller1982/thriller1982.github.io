@@ -1,5 +1,23 @@
 [
   {
+    "slug": "asymptotic-daykin-haggkvist",
+    "title": "A Lean 4 formalization of the asymptotic Daykin–Häggkvist conjecture",
+    "author": "Qingyong Liu",
+    "topic": "decomposition",
+    "kind": "software",
+    "first": "2026-12-28",
+    "date": "2026-12-28",
+    "version": "v1.0.0",
+    "doi": "10.5281/zenodo.25702999",
+    "series": "10.5281/zenodo.25702998",
+    "repo": "https://github.com/thriller1982/asymptotic-daykin-haggkvist",
+    "summary": "For every fixed ε > 0 and all sufficiently large n, a partial Latin square of order n can be completed if each row and column has at most (1/4 − ε)n entries and each symbol occurs at most that often.",
+    "lean": "4.37.0",
+    "proof": "https://github.com/thriller1982/asymptotic-daykin-haggkvist/blob/v1.0.0/Solution.lean",
+    "report": "https://github.com/thriller1982/asymptotic-daykin-haggkvist/releases/tag/v1.0.0",
+    "scope": "Lean combines the sharp fractional bound with the BKLOT transfer theorem to prove integral triangle decomposition at minimum partite degree (3/4 + ε)n for sufficiently large triangle-divisible balanced tripartite graphs. It then proves the partial Latin square result. Both conclusions require ε > 0."
+  },
+  {
     "slug": "fractional-tripartite-triangles",
     "title": "Fractional triangle decompositions of balanced tripartite graphs",
     "author": "Qingyong Liu",
@@ -15,7 +33,7 @@
     "summary": "The exact fractional threshold is 3/4, with equality allowed for every part size under triangle divisibility. The transfer theorem of Barber et al. then yields the asymptotic Daykin–Häggkvist conjecture.",
     "lean": "4.37.0",
     "proof": "https://github.com/thriller1982/fractional-tripartite-triangles/tree/v1.2.0/Lean",
-    "scope": "Lean verifies the endpoint for every part size, the counterexamples below it and the exact fractional threshold. The transfer to integral decompositions and the Latin square application are outside the formalization."
+    "scope": "Lean verifies the endpoint for every part size, the counterexamples below it and the exact fractional threshold. The separate Daykin–Häggkvist project verifies the integral and Latin square consequences."
   },
   {
     "slug": "local-fractional-triangles",

@@ -24,7 +24,7 @@ const doi=p=>'https://doi.org/'+p.doi;
 const fmt=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const get=id=>{const p=catalog.find(p=>p.slug===id);assert(p,id);return p};
-const tripartite=get('fractional-tripartite-triangles'), local=get('local-fractional-triangles');
+const daykin=get('asymptotic-daykin-haggkvist'), tripartite=get('fractional-tripartite-triangles'), local=get('local-fractional-triangles');
 const trees=get('intersecting-families-trees'), spiders=get('strict-spiders'), borg=get('hereditary-star-bound-266');
 for(const key of ['slug','doi','series'])assert.equal(new Set(catalog.map(p=>p[key])).size,catalog.length,'Duplicate '+key);
 for (const p of catalog){
@@ -66,7 +66,7 @@ ${meta}
 }
 function resources(p,extra=false){
  return `<div class="links">${[
- [p.pdf,'PDF'], [p.manuscript,'Manuscript'],[doi(p),'DOI'],[p.repo,'GitHub'],[p.proof,'Lean 4'],[p.certificate,'Certificate'],
+ [p.pdf,'PDF'], [p.manuscript,'Manuscript'],[doi(p),'DOI'],[p.repo,'GitHub'],[p.proof,'Lean 4'],[p.report,'Verification'],[p.certificate,'Certificate'],
  ...(extra?[[p.zh,'中文 PDF'],[p.manuscriptZh,'中文手稿'],[work(p)+'cite.bib','BibTeX']]:[])
  ].filter(([href])=>href).map(([href,txt])=>link(href,txt)).join('')}</div>`
 }
@@ -108,8 +108,8 @@ page('/','Combinatorics','Qingyong Liu studies graph decompositions, intersectin
 `<div class="bio"><p>Independent researcher in combinatorics</p>
 <div class="links"><a href="${orcid}" rel="me">ORCID</a><a href="${github}" rel="me">GitHub</a></div></div>
 <section class="featured">
-${heading('Selected preprints',link('/publications/','All publications','more'))}
-${[tripartite,local].map(p=>row(p,true)).join('')}
+${heading('Selected research',link('/publications/','All publications','more'))}
+${[daykin,tripartite,local].map(p=>row(p,true)).join('')}
 </section>
 <section class="other">
 ${heading('Other selected work')}
@@ -129,7 +129,7 @@ const researchIntro='Browse projects by the questions they address. Each topic l
 page('/research/','Research',researchIntro,head('Research',researchIntro)+`<div class="topics">${topicList()}</div>`,{'@type':'CollectionPage',name:'Research',author:person});
 const notes={
  decomposition:`<h2>Two degree conditions</h2>
- <p>In a balanced tripartite graph with <i>n</i> vertices per part, suppose each vertex has equally many neighbours in the two other parts. The ${link(work(tripartite),'tripartite theorem')} assumes at least 3<i>n</i>/4 neighbours in each. Equality suffices for fractional decompositions.</p>
+ <p>In a balanced tripartite graph with <i>n</i> vertices per part, suppose each vertex has equally many neighbours in the two other parts. The ${link(work(tripartite),'tripartite theorem')} assumes at least 3<i>n</i>/4 neighbours in each. Equality suffices for fractional decompositions. With positive slack and sufficiently large parts, the ${link(work(daykin),'Lean proof')} also gives an integral decomposition and the asymptotic Latin square completion result.</p>
  <p>The ${link(work(local),'local criterion')} adapts the quartic optimization argument to ordinary graphs. A fractional decomposition exists if every edge <i>uv</i> lies in at least (2/3) max{deg(<i>u</i>), deg(<i>v</i>)} permitted triangles. The factor 2/3 is sharp.</p>`,
  ht:`<h2>One vertex in common</h2><p>A star at a vertex <i>v</i> consists of all independent sets of size <i>r</i> that contain <i>v</i>. Members of an intersecting family need only meet in pairs. Can that extra freedom produce a larger family?</p>
  <p>Write μ(<i>G</i>) for the smallest size of a maximal independent set. The size question asks whether a star attains the maximum whenever 2<i>r</i> ≤ μ(<i>G</i>). The strict question asks whether every maximizer is a full star when 2<i>r</i> &lt; μ(<i>G</i>).</p>
@@ -162,7 +162,7 @@ lake env lean -DwarningAsError=true Solution.lean</code></pre>`
 const formalIntro='A Lean proof checks a precise formal statement. A computational certificate checks the numerical conditions encoded in its program. Each needs to be read alongside the mathematical argument.';
 page('/formalization/','Formalization',formalIntro,head('Formalization',formalIntro)+`
 <div class="prose"><h2>Triangle decompositions</h2>
-${[tripartite,local].map(p=>`<h3>${link(work(p),p.title)}</h3><p>${esc(p.scope)}</p>${resources(p)}`).join('')}
+${[daykin,tripartite,local].map(p=>`<h3>${link(work(p),p.title)}</h3><p>${esc(p.scope)}</p>${resources(p)}`).join('')}
 <h2>Independent sets in trees</h2><p>These commands use Git and the Lean toolchain manager Elan. The release tags pin the relevant formal statements and dependencies. A full rebuild can take substantial time.</p>
 ${[trees,spiders].map(leanDetail).join('')}
 <h2>Integer certificates</h2><p>The ${link(work(borg),'hereditary-family preprint')} includes a JavaScript certificate. The recorded runs cover 663 direct comparisons and 26,208 parameter intervals. This checks the numerical part of the proof. The mathematical reduction to those tests requires separate review.</p>
