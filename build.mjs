@@ -105,7 +105,7 @@ function drawing(){
  <figcaption><span aria-live="polite"><strong id="score">${counts[0]}</strong> independent triples through <i>v</i><sub id="which">1</sub></span><small class="enhanced">Select any vertex to change the star</small></figcaption></figure>`
 }
 page('/','Combinatorics','Qingyong Liu studies graph decompositions, intersecting families and extremal graph theory.',
-`<div class="bio"><p>Independent researcher in combinatorics</p>
+`<div class="bio"><p>Student at Xinyu University · Independent researcher in combinatorics</p>
 <div class="links"><a href="${orcid}" rel="me">ORCID</a><a href="${github}" rel="me">GitHub</a></div></div>
 <section class="featured">
 ${heading('Selected research',link('/publications/','All publications','more'))}
