@@ -9,15 +9,17 @@ const github = 'https://github.com/thriller1982';
 const out = 'dist';
 const catalog = JSON.parse(readFileSync('works.json','utf8')).sort((a,b)=>b.first.localeCompare(a.first)||a.title.localeCompare(b.title));
 const topics = {
-  decomposition:['Graph decompositions','Graph decompositions','When can triangles cover each edge with total weight one? Two papers study this question using degree bounds and optimization.'],
+  decomposition:['Decompositions and packings','Graph and hypergraph decompositions','When do degree conditions guarantee an exact partition into cliques? Fractional decompositions allow weights, while packings can leave some edges uncovered.'],
+  geometry:['Discrete geometry','Discrete geometry','How many contacts can a packing of balls have? How small a copy of a convex body can cover a nonseparable family of its homothets?'],
+  coloring:['Coloring','Graph and hypergraph coloring','These papers study list edge coloring through signed one-factorizations and hypergraph coloring through excluded minors.'],
   ht:['Holroyd–Talbot','Independent sets in graphs','How large can a collection of independent sets of the same size be if every two sets meet? The Holroyd–Talbot conjecture compares such a collection with the largest star.'],
-  borg:['Borg','Hereditary families and signed sets','In a hereditary family, every subset of an allowed set is allowed. A size threshold on its maximal members constrains the largest intersecting families on any one level. Signed sets give a related equality problem.'],
+  borg:['Set families','Hereditary families, signed sets and union-closed families','In a hereditary family, every subset of an allowed set is allowed. A size threshold on its maximal members constrains the largest intersecting families on any one level. Signed sets give a related equality problem.'],
   saturation:['Saturation','Saturation and maximality','How few edges can a graph have if it avoids a pattern, yet adding any missing edge creates that pattern? The host graph, the coloring rules and the forbidden configuration all affect the answer.'],
   rainbow:['Rainbow graphs','Rainbow paths and trees','A rainbow copy uses a different color on every edge. These projects ask how high the average degree of a properly edge-colored graph must be to force a given tree.'],
   additive:['Additive & discrete','Additive and discrete problems','These projects use finite constructions and certificates to study zero sums, colorings, Fourier support and sets of distinct differences.']
 };
 const kinds={preprint:'Preprint',software:'Software',dataset:'Dataset'};
-const paths={decomposition:'graph-decompositions',ht:'holroyd-talbot',borg:'borg',saturation:'saturation',rainbow:'rainbow',additive:'additive'};
+const paths={geometry:'discrete-geometry',coloring:'coloring',decomposition:'graph-decompositions',ht:'holroyd-talbot',borg:'borg',saturation:'saturation',rainbow:'rainbow',additive:'additive'};
 const slug=t=>'/research/'+paths[t]+'/';
 const work=p=>'/papers/'+p.slug+'/';
 const doi=p=>'https://doi.org/'+p.doi;
@@ -169,7 +171,7 @@ ${[trees,spiders].map(leanDetail).join('')}
 <div class="links">${link(borg.certificate,'Verification notes')}${link(borg.repo+'/blob/main/verification/cert266.js','JavaScript source')}</div>
 <pre><code>git clone --branch ${borg.version} --depth 1 ${borg.repo}.git
 cd borg-hereditary-266
-node verification/cert266.js</code></pre></div>${heading('Further Lean projects')}<p>Each archive documents the scope of its formalization and any separate numerical checks.</p>${rows(catalog.filter(p=>p.lean&&!p.entry&&!p.scope))}`,{'@type':'CollectionPage',name:'Formalization',author:person});
+node verification/cert266.js</code></pre></div>${heading('Further Lean projects')}<p>Each archive documents the scope of its formalization and any separate numerical checks.</p>${rows(catalog.filter(p=>p.lean&&!p.entry&&![daykin,tripartite,local].includes(p)))}`,{'@type':'CollectionPage',name:'Formalization',author:person});
 const about='I am Qingyong Liu, an independent researcher working on graph decompositions, intersecting families and extremal graph theory. I use Lean to verify mathematical results.';
 page('/about/','About',about,head('About',about)+`<div class="prose">
 <h2>Names and records</h2><p>My GitHub username is <strong>thriller1982</strong>. Some early manuscripts and repositories use that name. My ORCID iD is ${link(orcid,'0009-0005-9968-512X')}. The ${link('https://doi.org/10.5281/zenodo.24993414','spider archive')} and the ${link(github+'/holroyd-talbot-general-spiders/blob/main/CITATION.cff','original repository citation')} illustrate the connection between the two names.</p>
