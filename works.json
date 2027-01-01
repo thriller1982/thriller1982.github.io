@@ -12,7 +12,7 @@
     "series": "10.5281/zenodo.25859148",
     "repo": "https://github.com/thriller1982/tetrahedron-threshold-separation",
     "pdf": "https://zenodo.org/records/25859149/files/paper.pdf",
-    "summary": "For tetrahedron decompositions of 3-uniform hypergraphs, the fractional minimum codegree threshold is at most 8/9 − 10⁻¹⁰. A parity construction gives an integral lower bound of 8/9."
+    "summary": "For tetrahedron decompositions of 3-uniform hypergraphs, the fractional minimum codegree threshold is at most 8/9 − 10⁻¹⁰. A parity construction gives an integral lower bound of 8/9. The strict gap disproves Conjecture 4.5 of Glock, Kühn and Osthus."
   },
   {
     "slug": "nonseparable-homothets",
@@ -42,7 +42,7 @@
     "series": "10.5281/zenodo.25855908",
     "repo": "https://github.com/thriller1982/clique-partitions-triple-systems",
     "pdf": "https://zenodo.org/records/25855909/files/paper.pdf",
-    "summary": "For fixed D > 0 and sufficiently large q, every sufficiently large divisible triple system with minimum pair degree at least (1 − D/q²)n admits a partition into cliques of order q."
+    "summary": "For fixed D > 0 and sufficiently large q, every sufficiently large divisible triple system with minimum pair degree at least (1 − D/q²)n admits a partition into cliques of order q. This disproves Conjecture 4.4 of Glock, Kühn and Osthus for 3-uniform hypergraphs."
   },
   {
     "slug": "sharp-local-leave",
@@ -102,7 +102,7 @@
     "series": "10.5281/zenodo.25834314",
     "repo": "https://github.com/thriller1982/totally-separable-ball-packings",
     "pdf": "https://zenodo.org/records/25841438/files/paper.pdf",
-    "summary": "In every dimension d ≥ 1024, a packing of unit balls in a cube of side 9/4 violates Bezdek’s finite cube bound. A single hyperplane can separate each ball from all the others.",
+    "summary": "In every dimension d ≥ 1024, a packing of unit balls in a cube of side 9/4 violates Bezdek’s finite cube bound. Successive hyperplane cuts isolate the balls one at a time, giving a negative answer to Problem 7 of Bezdek and Lángi.",
     "lean": "4.37.0",
     "proof": "https://github.com/thriller1982/totally-separable-ball-packings/tree/v1.1.0/Lean",
     "scope": "CubePacking.counterexamples verifies the strict volume inequality and the successive cuts for d ≥ 1024. The infinite packing density question remains open in this work."
@@ -285,7 +285,7 @@
     "series": "10.5281/zenodo.25650753",
     "repo": "https://github.com/thriller1982/local-fractional-triangles",
     "pdf": "https://zenodo.org/records/25820617/files/local-fractional-triangles.pdf",
-    "summary": "The sharp local 2/3 criterion recovers the fractional Nash–Williams theorem and gives a fractional Steiner triple system threshold of 2/3. Under the normalization c(n − 2), the infimum is not attained.",
+    "summary": "The sharp local 2/3 criterion recovers the fractional Nash–Williams theorem and settles Lee’s conjecture by establishing the fractional Steiner triple system threshold of 2/3. Under the normalization c(n − 2), the infimum is not attained.",
     "lean": "4.37.0",
     "proof": "https://github.com/thriller1982/local-fractional-triangles/tree/v1.3.0/Lean",
     "scope": "Eight Lean statements cover the criterion and its sharpness, the density region, fractional Nash–Williams, failure at the threshold and finite bounds. The paper takes the infimum and limit and rounds the finite bounds to integers.",
@@ -320,7 +320,7 @@
     "series": "10.5281/zenodo.25297268",
     "repo": "https://github.com/thriller1982/holroyd-talbot-trees",
     "pdf": "https://zenodo.org/records/25402713/files/IntersectingIndependentSetsInTrees.pdf",
-    "summary": "For every finite tree with 2r ≤ μ(T), some star is as large as any intersecting family of independent r-sets. The size bound includes the boundary 2r = μ(T).",
+    "summary": "The Holroyd–Talbot star bound holds for every finite tree T, including the boundary 2r = μ(T). When 2r ≤ μ(T), a largest star attains the maximum size of an intersecting family of independent r-sets.",
     "lean": "4.37.0",
     "proof": "https://github.com/thriller1982/holroyd-talbot-trees/tree/v1.2.0/Lean",
     "entry": "HTTrees.Palomar.optimalStar",
@@ -753,7 +753,7 @@
     "repo": "https://github.com/thriller1982/edge-maximal-hypertree",
     "pdf": "https://zenodo.org/records/24912949/files/paper-en.pdf",
     "zh": "https://zenodo.org/records/24912949/files/paper-zh.pdf",
-    "summary": "A construction and a lower bound identify n²/8 as the leading term for the minimum number of edges in an edge-maximal 3-uniform hypertree.",
+    "summary": "A construction and a lower bound identify n²/8 as the leading term for the minimum number of edges in an edge-maximal 3-uniform hypertree. The stability theorem shows that near-minimal examples admit a nearly balanced bipartition with only o(n²) crossing edges.",
     "lean": "4.14.0",
     "proof": "https://github.com/thriller1982/edge-maximal-hypertree#readme"
   },

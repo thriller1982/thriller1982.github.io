@@ -22,12 +22,25 @@ const kinds={preprint:'Preprint',software:'Software',dataset:'Dataset'};
 const paths={geometry:'discrete-geometry',coloring:'coloring',decomposition:'graph-decompositions',ht:'holroyd-talbot',borg:'borg',saturation:'saturation',rainbow:'rainbow',additive:'additive'};
 const slug=t=>'/research/'+paths[t]+'/';
 const work=p=>'/papers/'+p.slug+'/';
-const doi=p=>'https://doi.org/'+p.doi;
+const doi=p=>'https://doi.org/'+p.series;
 const fmt=d=>new Date(d+'T00:00:00Z').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const get=id=>{const p=catalog.find(p=>p.slug===id);assert(p,id);return p};
 const daykin=get('asymptotic-daykin-haggkvist'), tripartite=get('fractional-tripartite-triangles'), local=get('local-fractional-triangles');
 const trees=get('intersecting-families-trees'), spiders=get('strict-spiders'), borg=get('hereditary-star-bound-266');
+const selected=[
+  daykin, trees, tripartite, local,
+  get('tetrahedron-threshold-separation'),
+  get('clique-partitions-triple-systems'),
+  get('totally-separable-ball-packings')
+];
+const otherSelected=[
+  borg,
+  get('steiner-hypergraph-minors'),
+  get('locally-separable-contact-bounds'),
+  get('partial-steiner-threshold'),
+  get('edge-maximal-hypertree')
+];
 for(const key of ['slug','doi','series'])assert.equal(new Set(catalog.map(p=>p[key])).size,catalog.length,'Duplicate '+key);
 for (const p of catalog){
   assert(/^[a-z0-9-]+$/.test(p.slug)&&topics[p.topic]&&kinds[p.kind]&&p.author&&p.summary&&p.first<=p.date,p.slug);
@@ -111,11 +124,11 @@ page('/','Combinatorics','Qingyong Liu studies graph decompositions, intersectin
 <div class="links"><a href="${orcid}" rel="me">ORCID</a><a href="${github}" rel="me">GitHub</a></div></div>
 <section class="featured">
 ${heading('Selected research',link('/publications/','All publications','more'))}
-${[daykin,tripartite,local].map(p=>row(p,true)).join('')}
+${selected.map(p=>row(p,true)).join('')}
 </section>
 <section class="other">
 ${heading('Other selected work')}
-${[trees,borg,spiders].map(p=>`<h3>${link(work(p),p.title)}</h3>`).join('')}
+${otherSelected.map(p=>`<h3>${link(work(p),p.title)}</h3>`).join('')}
 </section>`,person);
 const downloads=`<div class="links exports">${link('/publications.bib','BibTeX')}${link('/publications.json','JSON')}${link('/publications.md','Markdown')}${link(orcid,'ORCID')}</div>`;
 const listing='The catalog groups versions of the same work and sorts by first release. Archive types follow ORCID. Some software packages include full papers in English and Chinese.';
@@ -174,10 +187,10 @@ cd borg-hereditary-266
 node verification/cert266.js</code></pre></div>${heading('Further Lean projects')}<p>Each archive documents the scope of its formalization and any separate numerical checks.</p>${rows(catalog.filter(p=>p.lean&&!p.entry&&![daykin,tripartite,local].includes(p)))}`,{'@type':'CollectionPage',name:'Formalization',author:person});
 const about='I am Qingyong Liu, an independent researcher working on graph decompositions, intersecting families and extremal graph theory. I use Lean to verify mathematical results.';
 page('/about/','About',about,head('About',about)+`<div class="prose">
-<h2>Names and records</h2><p>My GitHub username is <strong>thriller1982</strong>. Some early manuscripts and repositories use that name. My ORCID iD is ${link(orcid,'0009-0005-9968-512X')}. The ${link('https://doi.org/10.5281/zenodo.24993414','spider archive')} and the ${link(github+'/holroyd-talbot-general-spiders/blob/main/CITATION.cff','original repository citation')} illustrate the connection between the two names.</p>
+<h2>Names and records</h2><p>My GitHub username is <strong>thriller1982</strong>. Some early manuscripts and repositories use that name. My ORCID iD is ${link(orcid,'0009-0005-9968-512X')}. The ${link(doi(get('holroyd-talbot-general-spiders')),'spider archive')} and the ${link(github+'/holroyd-talbot-general-spiders/blob/main/CITATION.cff','original repository citation')} illustrate the connection between the two names.</p>
 <h2>Research process</h2><p>I choose problems and use AI systems to explore conjectures, generate proofs, check arguments, write verification code and prepare manuscripts. In some projects AI generated the proof and performed the internal review. The linked papers and repositories give project-specific details.</p>
 <p>The archive labels describe the deposited material. A preprint may contain a proposed proof, and a software archive may include a mathematical paper. A DOI identifies a record. It does not certify peer review. The ${link('/formalization/','formalization page')} explains which statements and computations can be checked separately.</p>
-<h2>Links and citations</h2><p>Each catalog entry links to its archived version and the associated GitHub repository. Cite the version you used. Corrections can be raised in the relevant repository where issues are enabled.</p>
+<h2>Links and citations</h2><p>Each DOI covers all versions of a work. The catalog also lists the version used for the summary and links to its GitHub repository. Corrections can be raised in the relevant repository where issues are enabled.</p>
 ${downloads}</div>`,{'@type':'ProfilePage',mainEntity:person});
 function bib(p){
  const author=p.author===name?'Liu, Qingyong':'{'+p.author+'}';
@@ -187,7 +200,7 @@ function bib(p){
   year = {${p.date.slice(0,4)}},
   howpublished = {${p.doi.includes('figshare')?'Figshare':'Zenodo'}},
   note = {${kinds[p.kind]}, ${p.version}},
-  doi = {${p.doi}},
+  doi = {${p.series}},
   url = {${doi(p)}}
 }
 `
@@ -196,19 +209,19 @@ const md=['# Qingyong Liu — Publications and archives','','ORCID · '+orcid,''
 for(const p of catalog){
  const schema={'@type':({software:'SoftwareSourceCode',preprint:'ScholarlyArticle',dataset:'Dataset'})[p.kind],name:p.title,headline:p.title,description:p.summary,author:person,datePublished:p.first,dateModified:p.date,url:base+work(p),identifier:doi(p),sameAs:[doi(p),p.repo],version:p.version};
  if(p.kind==='software')schema.codeRepository=p.repo;
- const meta=[['citation_title',p.title],['citation_author',p.author],['citation_publication_date',p.date.replaceAll('-','/')],['citation_doi',p.doi],['citation_pdf_url',p.pdf]].filter(([,v])=>v).map(([k,v])=>`<meta name="${k}" content="${esc(v)}">`).join('\n');
+ const meta=[['citation_title',p.title],['citation_author',p.author],['citation_publication_date',p.date.replaceAll('-','/')],['citation_doi',p.series],['citation_pdf_url',p.pdf]].filter(([,v])=>v).map(([k,v])=>`<meta name="${k}" content="${esc(v)}">`).join('\n');
  const note=p.scope?`<h2>Lean ${p.lean}</h2><p>${esc(p.scope)}</p>`:p.entry?`<p>The formal statement is <code>${p.entry}</code>. See the ${link('/formalization/','reproduction commands')} for this release.</p>`:p.lean?`<p>This archive includes a Lean ${p.lean} development. See the repository for the precise statements covered by the code.</p>`:p.certificate?`<p>The numerical certificate checks inequalities used in the proof. The proposed bound applies to one uniform layer. The general threshold of 2<i>r</i> is outside its scope.</p>`:'';
  page(work(p),p.title,p.summary,`<div class="detail">${link('/publications/','← Publications & archives','back')}
  <h1>${esc(p.title)}</h1><p class="byline">${esc(p.author)} · ${kinds[p.kind]} · ${p.version}</p>${resources(p,true)}
  <div class="prose"><h2>Summary</h2><p>${esc(p.summary)}</p>${note}
- <h2>Record</h2><dl>${[['First release',fmt(p.first)],['This version',fmt(p.date)],['Version DOI',link(doi(p),p.doi)],['All versions',link('https://doi.org/'+p.series,p.series)],['Topic',link(slug(p.topic),topics[p.topic][1])]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+ <h2>Record</h2><dl>${[['First release',fmt(p.first)],['This version',fmt(p.date)],['Series DOI',link(doi(p),p.series)],['Topic',link(slug(p.topic),topics[p.topic][1])]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
  <details><summary>BibTeX citation</summary><pre><code>${esc(bib(p))}</code></pre></details>
  </div></div>`,schema,meta);
  save(work(p).slice(1)+'cite.bib',bib(p));
  md.push(`## [${p.title}](${base+work(p)})`,'',`${p.author} · ${kinds[p.kind]} · ${p.version} · ${p.date}`,'',p.summary,'',`[DOI](${doi(p)}) · [GitHub](${p.repo})`,'');
 }
 save('publications.md',md.join('\n'));
-save('publications.json',JSON.stringify({name,orcid,github,alternateName:'thriller1982',works:catalog.map(p=>({...p,url:base+work(p)}))},null,2));
+save('publications.json',JSON.stringify({name,orcid,github,alternateName:'thriller1982',works:catalog.map(p=>({...p,doi:p.series,url:base+work(p)}))},null,2));
 save('publications.bib',catalog.map(bib).join('\n'));
 save('robots.txt',`User-agent: *
 Allow: /
