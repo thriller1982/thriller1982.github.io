@@ -16,7 +16,7 @@ const topics = {
   borg:['Set families','Hereditary families, signed sets and union-closed families','In a hereditary family, every subset of an allowed set is allowed. A size threshold on its maximal members constrains the largest intersecting families on any one level. Signed sets give a related equality problem.'],
   saturation:['Saturation','Saturation and maximality','How few edges can a graph have if it avoids a pattern, yet adding any missing edge creates that pattern? The host graph, the coloring rules and the forbidden configuration all affect the answer.'],
   rainbow:['Rainbow graphs','Rainbow paths and trees','A rainbow copy uses a different color on every edge. These projects ask how high the average degree of a properly edge-colored graph must be to force a given tree.'],
-  additive:['Additive & discrete','Additive and discrete problems','These projects use finite constructions and certificates to study zero sums, colorings, Fourier support and sets of distinct differences.']
+  additive:['Additive & discrete','Additive and discrete problems','These projects use finite constructions and certificates to study signed prefix sums, zero sums, colorings, Fourier support and sets of distinct differences.']
 };
 const kinds={preprint:'Preprint',software:'Software',dataset:'Dataset'};
 const paths={geometry:'discrete-geometry',coloring:'coloring',decomposition:'graph-decompositions',ht:'holroyd-talbot',borg:'borg',saturation:'saturation',rainbow:'rainbow',additive:'additive'};
@@ -29,7 +29,7 @@ const get=id=>{const p=catalog.find(p=>p.slug===id);assert(p,id);return p};
 const daykin=get('asymptotic-daykin-haggkvist'), tripartite=get('fractional-tripartite-triangles'), local=get('local-fractional-triangles');
 const trees=get('intersecting-families-trees'), spiders=get('strict-spiders'), borg=get('hereditary-star-bound-266');
 const selected=[
-  daykin, trees, tripartite, local,
+  daykin, trees, tripartite, local, get('sharp-local-leave'),
   get('tetrahedron-threshold-separation'),
   get('clique-partitions-triple-systems'),
   get('totally-separable-ball-packings')
@@ -145,7 +145,8 @@ page('/research/','Research',researchIntro,head('Research',researchIntro)+`<div 
 const notes={
  decomposition:`<h2>Two degree conditions</h2>
  <p>In a balanced tripartite graph with <i>n</i> vertices per part, suppose each vertex has equally many neighbours in the two other parts. The ${link(work(tripartite),'tripartite theorem')} assumes at least 3<i>n</i>/4 neighbours in each. Equality suffices for fractional decompositions. With positive slack and sufficiently large parts, the ${link(work(daykin),'Lean proof')} also gives an integral decomposition and the asymptotic Latin square completion result.</p>
- <p>The ${link(work(local),'local criterion')} adapts the quartic optimization argument to ordinary graphs. A fractional decomposition exists if every edge <i>uv</i> lies in at least (2/3) max{deg(<i>u</i>), deg(<i>v</i>)} permitted triangles. The factor 2/3 is sharp.</p>`,
+ <p>The ${link(work(local),'local criterion')} adapts the quartic optimization argument to ordinary graphs. A fractional decomposition exists if every edge <i>uv</i> lies in at least (2/3) max{deg(<i>u</i>), deg(<i>v</i>)} permitted triangles. The factor 2/3 is sharp.</p>
+ <p>What if some edges fall short of this condition? The ${link(work(get('sharp-local-leave')),'local deficit bounds')} quantify how much edge capacity a packing may leave unused.</p>`,
  ht:`<h2>One vertex in common</h2><p>A star at a vertex <i>v</i> consists of all independent sets of size <i>r</i> that contain <i>v</i>. Members of an intersecting family need only meet in pairs. Can that extra freedom produce a larger family?</p>
  <p>Write μ(<i>G</i>) for the smallest size of a maximal independent set. The size question asks whether a star attains the maximum whenever 2<i>r</i> ≤ μ(<i>G</i>). The strict question asks whether every maximizer is a full star when 2<i>r</i> &lt; μ(<i>G</i>).</p>
  <p>The ${link(work(trees),'tree preprint')} treats the size question, including equality in the rank condition. The ${link(work(spiders),'strict spider preprint')} classifies the maximizing families for spiders above the threshold. Neither statement treats arbitrary graphs.</p>
@@ -214,14 +215,14 @@ for(const p of catalog){
  page(work(p),p.title,p.summary,`<div class="detail">${link('/publications/','← Publications & archives','back')}
  <h1>${esc(p.title)}</h1><p class="byline">${esc(p.author)} · ${kinds[p.kind]} · ${p.version}</p>${resources(p,true)}
  <div class="prose"><h2>Summary</h2><p>${esc(p.summary)}</p>${note}
- <h2>Record</h2><dl>${[['First release',fmt(p.first)],['This version',fmt(p.date)],['Series DOI',link(doi(p),p.series)],['Topic',link(slug(p.topic),topics[p.topic][1])]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
+ <h2>Record</h2><dl>${[['First release',fmt(p.first)],['This version',fmt(p.date)],['Series DOI',link(doi(p),p.series)],...(p.doi===p.series?[]:[['Version DOI',link('https://doi.org/'+p.doi,p.doi)]]),['Topic',link(slug(p.topic),topics[p.topic][1])]].map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>
  <details><summary>BibTeX citation</summary><pre><code>${esc(bib(p))}</code></pre></details>
  </div></div>`,schema,meta);
  save(work(p).slice(1)+'cite.bib',bib(p));
  md.push(`## [${p.title}](${base+work(p)})`,'',`${p.author} · ${kinds[p.kind]} · ${p.version} · ${p.date}`,'',p.summary,'',`[DOI](${doi(p)}) · [GitHub](${p.repo})`,'');
 }
 save('publications.md',md.join('\n'));
-save('publications.json',JSON.stringify({name,orcid,github,alternateName:'thriller1982',works:catalog.map(p=>({...p,doi:p.series,url:base+work(p)}))},null,2));
+save('publications.json',JSON.stringify({name,orcid,github,alternateName:'thriller1982',works:catalog.map(p=>({...p,doi:p.series,versionDoi:p.doi,url:base+work(p)}))},null,2));
 save('publications.bib',catalog.map(bib).join('\n'));
 save('robots.txt',`User-agent: *
 Allow: /
